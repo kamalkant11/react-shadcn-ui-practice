@@ -1,8 +1,9 @@
-// TodoPage.jsx
+// TodoPage.tsx
 import TodoForm from "@/components/todo/TodoForm";
 import TodoList from "@/components/todo/TodoList";
 import { Button } from "@/components/ui/button";
 import { useTodos } from "@/hooks/useTodos";
+import type { TodoFilter } from "@/types/todo";
 
 const TodoPage = () => {
   const {
@@ -18,7 +19,7 @@ const TodoPage = () => {
     clearCompleted,
   } = useTodos();
 
-  const filterTabs = [
+  const filterTabs: { key: TodoFilter; label: string }[] = [
     { key: "all", label: `All (${totalCount})` },
     { key: "active", label: `Active (${activeCount})` },
     { key: "completed", label: `Completed (${completedCount})` },

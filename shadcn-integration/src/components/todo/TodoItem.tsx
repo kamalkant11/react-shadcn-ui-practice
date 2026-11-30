@@ -2,8 +2,15 @@ import { Card, CardTitle } from "../ui/card";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import type { Todo } from "@/types/todo";
 
-const TodoItem = ({ todo, onDeleteTodo, onToggleTodo }) => {
+interface TodoItemProps {
+  todo: Todo;
+  onDeleteTodo: (id: number) => void;
+  onToggleTodo: (id: number) => void;
+}
+
+const TodoItem = ({ todo, onDeleteTodo, onToggleTodo }: TodoItemProps) => {
   return (
     <Card
       className={`flex items-center justify-between flex-row w-full shadow-lg px-4 py-5 border-2 transition-all duration-200 ${

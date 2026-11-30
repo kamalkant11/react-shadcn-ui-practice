@@ -1,15 +1,19 @@
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { useState, type ChangeEvent, type SubmitEvent } from "react";
 
-const TodoForm = ({ addTodo }) => {
-  const [todo, setTodo] = useState("");
+interface TodoFormProps {
+  addTodo: (title: string) => void;
+}
 
-  const handleCreateTodo = (e) => {
-    e.preventDefault();
+const TodoForm = ({ addTodo }: TodoFormProps) => {
+  const [todo, setTodo] = useState<string>("");
+
+  const handleCreateTodo = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
     if (!todo.trim()) return;
 
-    addTodo(todo)
+    addTodo(todo);
 
     setTodo("");
   };
@@ -25,7 +29,9 @@ const TodoForm = ({ addTodo }) => {
         type="text"
         placeholder="What needs to be done?"
         value={todo}
-        onChange={(e) => setTodo(e.target.value)}
+        onChange={(event: ChangeEvent<HTMLInputElement>) =>
+          setTodo(event.target.value)
+        }
       />
 
       <Button className="px-4 py-6" type="submit">

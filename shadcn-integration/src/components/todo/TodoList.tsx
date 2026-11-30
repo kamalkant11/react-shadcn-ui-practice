@@ -9,7 +9,7 @@ interface TodoListProps {
 
 const TodoList = ({ todos, onDeleteTodo, onToggleTodo }: TodoListProps) => {
   return (
-    <div className="flex flex-col w-full max-w-xl gap-4 m-4">
+    <div className="flex w-full flex-col gap-3">
       {todos.map((todo) => (
         <TodoItem
           todo={todo}

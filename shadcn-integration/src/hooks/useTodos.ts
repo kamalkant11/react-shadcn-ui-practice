@@ -1,5 +1,5 @@
 import { useLocalStorage } from "./useLocalStorage";
-import type { Todo, TodoFilter } from "@/types/todo";
+import type { NewTodo, Todo, TodoFilter } from "@/types/todo";
 
 export function useTodos() {
   // 1. State & Initial Load
@@ -8,13 +8,14 @@ export function useTodos() {
   const [filter, setFilter] = useLocalStorage<TodoFilter>("todo_filter", "all");
 
   // 3. Action: Add Todo
-  const addTodo = (title: string) => {
-    const trimmed = title.trim();
-    if (!trimmed) return;
+  const addTodo = (input: NewTodo) => {
+    const title = input.title.trim();
+    if (!title) return;
 
     setTodos((prevTodos) => [
       ...prevTodos,
-      { id: Date.now(), title: trimmed, completed: false },
+      // Spread the form values first, then add the fields the form doesn't own.
+      { ...input, id: Date.now(), title, completed: false },
     ]);
   };
 

@@ -4,8 +4,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import type { Priority } from "@/schemas/todo";
 import type { Todo } from "@/types/todo";
+import { Priority } from "@/schemas/todo";
 
 interface TodoItemProps {
   todo: Todo;
@@ -44,15 +44,15 @@ const TodoItem = ({ todo, onDeleteTodo, onToggleTodo }: TodoItemProps) => {
 
   return (
     <Card
-      className={`flex w-full flex-col gap-3 border px-4 py-4 shadow-sm transition-all duration-200 hover:shadow-md sm:flex-row sm:items-start sm:justify-between ${
+      className={`flex w-full flex-col gap-3 border-2 px-4 py-4 shadow-lg transition-all duration-200 sm:flex-row sm:items-start sm:justify-between ${
         todo.completed
-          ? "border-primary/30 bg-muted/50 opacity-75"
-          : "border-border bg-card"
+          ? "bg-muted/50 border-primary/40 opacity-75"
+          : "bg-card border-border"
       }`}
     >
       <div className="min-w-0 space-y-2">
         <CardTitle
-          className={`text-lg break-words ${
+          className={`text-lg wrap-break ${
             todo.completed
               ? "text-muted-foreground line-through"
               : "text-card-foreground"
@@ -62,7 +62,9 @@ const TodoItem = ({ todo, onDeleteTodo, onToggleTodo }: TodoItemProps) => {
         </CardTitle>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          {priority && <Badge variant={priority.variant}>{priority.label}</Badge>}
+          {priority && (
+            <Badge variant={priority.variant}>{priority.label}</Badge>
+          )}
 
           {todo.dueDate && (
             <Badge
@@ -87,17 +89,11 @@ const TodoItem = ({ todo, onDeleteTodo, onToggleTodo }: TodoItemProps) => {
           className="rounded-md p-4"
           checked={todo.completed}
           onCheckedChange={() => onToggleTodo(todo.id)}
-          aria-label={
-            todo.completed
-              ? `Mark ${todo.title} as active`
-              : `Mark ${todo.title} as completed`
-          }
         />
         <Button
           variant="destructive"
-          className="px-3 py-5"
+          className="py-5 px-3"
           onClick={() => onDeleteTodo(todo.id)}
-          aria-label={`Delete ${todo.title}`}
         >
           <Trash2 size={18} />
         </Button>

@@ -1,28 +1,20 @@
-
 import { useLocalStorage } from "./useLocalStorage";
 import type { NewTodo, Todo, TodoFilter } from "@/types/todo";
-import { fetchTodos, createTodo } from "@/api/todosApi";
+import {
+  fetchTodosApi,
+  createTodoApi,
+  deleteTodoApi,
+  updateTodoApi,
+  deleteCompletedTodosApi,
+} from "@/api/todosApi";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 
 export function useTodos() {
   // Fetch todos and store them in React Query's cache
   const todosQuery = useQuery({
     queryKey: ["todos"],
-    queryFn: fetchTodos,
+    queryFn: fetchTodosApi,
   });
-
-  // Access the query cache to update it locally
-  const queryClient = useQueryClient();
-
-  const createTodoMutation = useMutation({
-  mutationFn: createTodo,
-
-  onSuccess: () => {
-    queryClient.invalidateQueries({
-      queryKey: ["todos"],
-    });
-  },
-});
 
   // Get todos from the query cache
   const todos = todosQuery.data ?? [];
@@ -32,47 +24,85 @@ export function useTodos() {
   const error = todosQuery.error?.message ?? null;
 
   // Persist filter selection in localStorage
-  const [filter, setFilter] = useLocalStorage<TodoFilter>(
-    "todo_filter",
-    "all",
-  );
+  const [filter, setFilter] = useLocalStorage<TodoFilter>("todo_filter", "all");
 
-  // Add a todo to the cache
+  // Access the query cache to update it locally
+  const queryClient = useQueryClient();
+
+  const createTodoMutation = useMutation({
+    mutationFn: createTodoApi,
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["todos"],
+      });
+    },
+  });
+
+  const deleteTodoMutation = useMutation({
+    mutationFn: deleteTodoApi,
+
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: ["todos"],
+      }),
+  });
+
+  const updateTodoMutation = useMutation({
+    mutationFn: ({ id, completed }: { id: number; completed: boolean }) =>
+      updateTodoApi(id, { completed }),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["todos"],
+      });
+    },
+  });
+
+  const clearCompletedMutation = useMutation({
+    mutationFn: deleteCompletedTodosApi,
+
+    onSettled: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["todos"],
+      });
+    },
+  });
+
+  // Add a todo
   const addTodo = (newTodo: NewTodo) => {
-    createTodoMutation.mutate(newTodo)
+    createTodoMutation.mutate(newTodo);
   };
 
-  // Delete a todo from the cache
+  // Delete a todo
   const deleteTodo = (id: number) => {
-    queryClient.setQueryData<Todo[]>(["todos"], (oldTodos) =>
-      oldTodos?.filter((todo) => todo.id !== id),
-    );
+    deleteTodoMutation.mutate(id);
   };
 
   // Toggle a todo's completed status
   const toggleTodo = (id: number) => {
-    queryClient.setQueryData<Todo[]>(["todos"], (oldTodos) =>
-      oldTodos?.map((todo) =>
-        todo.id === id
-          ? { ...todo, completed: !todo.completed }
-          : todo,
-      ),
-    );
+    const todo = todos.find((todo) => todo.id === id);
+
+    if (!todo) return;
+
+    updateTodoMutation.mutate({
+      id,
+      completed: !todo.completed,
+    });
   };
 
   // Clear all completed todos
   const clearCompleted = () => {
-    queryClient.setQueryData<Todo[]>(["todos"], (oldTodos) =>
-      oldTodos?.filter((todo) => !todo.completed),
-    );
-  };
+    const completedTodos = todos.filter((todo) => todo.completed);
 
+    if (completedTodos.length === 0) return;
+
+    clearCompletedMutation.mutate(completedTodos);
+  };
   // Calculate counts
   const totalCount = todos.length;
 
-  const completedCount = todos.filter(
-    (todo) => todo.completed,
-  ).length;
+  const completedCount = todos.filter((todo) => todo.completed).length;
 
   const activeCount = totalCount - completedCount;
 

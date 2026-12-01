@@ -1,76 +1,87 @@
-import { useEffect, useState } from "react";
+
 import { useLocalStorage } from "./useLocalStorage";
 import type { NewTodo, Todo, TodoFilter } from "@/types/todo";
-import { fetchTodos } from "@/api/todosApi";
+import { fetchTodos, createTodo } from "@/api/todosApi";
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 
 export function useTodos() {
-  // 1. State & Initial Load
-  const [todos, setTodos] = useState<Todo[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // Fetch todos and store them in React Query's cache
+  const todosQuery = useQuery({
+    queryKey: ["todos"],
+    queryFn: fetchTodos,
+  });
 
-  const [filter, setFilter] = useLocalStorage<TodoFilter>("todo_filter", "all");
+  // Access the query cache to update it locally
+  const queryClient = useQueryClient();
 
-  useEffect(() => {
-    const loadTodos = async () => {
-      try {
-        const initialTodos = await fetchTodos();
-        setTodos(initialTodos);
-      } catch (error) {
-        console.log(error)
-        if (error instanceof Error) {
-          setError(error.message);
-        } else {
-          setError("Something went wrong while fetching todos");
-        }
-      } finally {
-        setLoading(false);
-      }
-    };
+  const createTodoMutation = useMutation({
+  mutationFn: createTodo,
 
-    loadTodos();
-  }, []);
+  onSuccess: () => {
+    queryClient.invalidateQueries({
+      queryKey: ["todos"],
+    });
+  },
+});
 
-  // 3. Action: Add Todo
-  const addTodo = (input: NewTodo) => {
-    const title = input.title.trim();
-    if (!title) return;
+  // Get todos from the query cache
+  const todos = todosQuery.data ?? [];
 
-    setTodos((prevTodos) => [
-      ...prevTodos,
-      // Spread the form values first, then add the fields the form doesn't own.
-      { ...input, id: Date.now(), title, completed: false },
-    ]);
+  // Query states
+  const loading = todosQuery.isPending;
+  const error = todosQuery.error?.message ?? null;
+
+  // Persist filter selection in localStorage
+  const [filter, setFilter] = useLocalStorage<TodoFilter>(
+    "todo_filter",
+    "all",
+  );
+
+  // Add a todo to the cache
+  const addTodo = (newTodo: NewTodo) => {
+    createTodoMutation.mutate(newTodo)
   };
 
-  // 4. Action: Delete Todo
+  // Delete a todo from the cache
   const deleteTodo = (id: number) => {
-    setTodos((prevTodos) => prevTodos.filter((todo) => todo.id !== id));
+    queryClient.setQueryData<Todo[]>(["todos"], (oldTodos) =>
+      oldTodos?.filter((todo) => todo.id !== id),
+    );
   };
 
-  // 5. Action: Toggle Todo
+  // Toggle a todo's completed status
   const toggleTodo = (id: number) => {
-    setTodos((prevTodos) =>
-      prevTodos.map((todo) =>
-        todo.id === id ? { ...todo, completed: !todo.completed } : todo,
+    queryClient.setQueryData<Todo[]>(["todos"], (oldTodos) =>
+      oldTodos?.map((todo) =>
+        todo.id === id
+          ? { ...todo, completed: !todo.completed }
+          : todo,
       ),
     );
   };
 
-  // 6. Derived State (Calculated directly from todos—no extra useState needed!)
+  // Clear all completed todos
+  const clearCompleted = () => {
+    queryClient.setQueryData<Todo[]>(["todos"], (oldTodos) =>
+      oldTodos?.filter((todo) => !todo.completed),
+    );
+  };
+
+  // Calculate counts
   const totalCount = todos.length;
-  const completedCount = todos.filter((todo) => todo.completed).length;
+
+  const completedCount = todos.filter(
+    (todo) => todo.completed,
+  ).length;
+
   const activeCount = totalCount - completedCount;
 
+  // Filter todos
   const filteredTodos = todos.filter((todo) => {
     if (filter === "active") return !todo.completed;
     if (filter === "completed") return todo.completed;
     return true;
   });
-
-  const clearCompleted = () => {
-    setTodos((prevTodos) => prevTodos.filter((todo) => !todo.completed));
-  };
 
   return {
     todos: filteredTodos,

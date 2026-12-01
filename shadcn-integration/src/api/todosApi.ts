@@ -1,4 +1,4 @@
-import type { Todo } from "@/types/todo";
+import type { NewTodo, Todo } from "@/types/todo";
 
 export async function fetchTodos(): Promise<Todo[]> {
   const response = await fetch("http://localhost:3000/todos");
@@ -12,4 +12,18 @@ export async function fetchTodos(): Promise<Todo[]> {
   return data;
 }
 
-fetchTodos();
+export async function createTodo(newTodo: NewTodo): Promise<Todo> {
+  const response = await fetch("http://localhost:3000/todos", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(newTodo),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to create todo");
+  }
+
+  return response.json();
+}

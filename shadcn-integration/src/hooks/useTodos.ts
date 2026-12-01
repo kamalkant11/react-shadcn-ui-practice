@@ -1,11 +1,35 @@
+import { useEffect, useState } from "react";
 import { useLocalStorage } from "./useLocalStorage";
 import type { NewTodo, Todo, TodoFilter } from "@/types/todo";
+import { fetchTodos } from "@/api/todosApi";
 
 export function useTodos() {
   // 1. State & Initial Load
-  const [todos, setTodos] = useLocalStorage<Todo[]>("todos", []);
+  const [todos, setTodos] = useState<Todo[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const [filter, setFilter] = useLocalStorage<TodoFilter>("todo_filter", "all");
+
+  useEffect(() => {
+    const loadTodos = async () => {
+      try {
+        const initialTodos = await fetchTodos();
+        setTodos(initialTodos);
+      } catch (error) {
+        console.log(error)
+        if (error instanceof Error) {
+          setError(error.message);
+        } else {
+          setError("Something went wrong while fetching todos");
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadTodos();
+  }, []);
 
   // 3. Action: Add Todo
   const addTodo = (input: NewTodo) => {
@@ -50,6 +74,8 @@ export function useTodos() {
 
   return {
     todos: filteredTodos,
+    loading,
+    error,
     filter,
     setFilter,
     addTodo,
@@ -58,6 +84,6 @@ export function useTodos() {
     totalCount,
     completedCount,
     activeCount,
-    clearCompleted
+    clearCompleted,
   };
 }

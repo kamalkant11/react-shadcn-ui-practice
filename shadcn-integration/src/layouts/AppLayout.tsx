@@ -20,7 +20,7 @@ const AppLayout = () => {
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b bg-background">
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 py-3">
-          <span className="text-xl font-bold tracking-tight">TaskFlow</span>
+          <span className="text-3xl font-bold tracking-tight">TaskFlow</span>
 
           <div className="flex items-center gap-1">
             <nav className="flex items-center gap-1">

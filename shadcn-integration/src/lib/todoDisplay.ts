@@ -2,7 +2,7 @@ import type { Priority } from "@/schemas/todo";
 
 export const priorityConfig = {
   low: { label: "Low", variant: "secondary" },
-  medium: { label: "Medium", variant: "default" },
+  medium: { label: "Medium", variant: "secondary" },
   high: { label: "High", variant: "destructive" },
 } as const satisfies Record<
   Priority,

@@ -4,6 +4,8 @@ export interface Todo {
   /** json-server generates string IDs. */
   id: string;
   title: string;
+  /** Optional because tasks created before this field have no description. */
+  description?: string;
   completed: boolean;
   dueDate: string;
   priority: Priority;

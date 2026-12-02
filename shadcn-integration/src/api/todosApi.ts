@@ -14,6 +14,21 @@ export async function fetchTodosApi(): Promise<Todo[]> {
   return data;
 }
 
+export async function fetchTodoApi(id: string): Promise<Todo | null> {
+  const response = await fetch(`${API_URL}/${id}`);
+
+  // A missing task is a normal outcome on the detail route, not a failure.
+  if (response.status === 404) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch todo");
+  }
+
+  return response.json();
+}
+
 export async function createTodoApi(newTodo: NewTodo): Promise<Todo> {
   const response = await fetch(API_URL, {
     method: "POST",

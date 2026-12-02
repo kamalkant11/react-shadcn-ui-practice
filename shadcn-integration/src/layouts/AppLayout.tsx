@@ -1,5 +1,5 @@
 import { BarChart3, ListTodo, Plus } from "lucide-react";
-import { NavLink, Outlet } from "react-router";
+import { NavLink, Outlet, useLocation } from "react-router";
 import { cn } from "cn";
 
 const navItems = [
@@ -9,6 +9,9 @@ const navItems = [
 ];
 
 const AppLayout = () => {
+  const { pathname } = useLocation();
+  const isTaskDetail = pathname.startsWith("/task/");
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b bg-background">
@@ -24,7 +27,7 @@ const AppLayout = () => {
                 className={({ isActive }) =>
                   cn(
                     "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors",
-                    isActive
+                    isActive || (to === "/tasks" && isTaskDetail)
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground",
                   )

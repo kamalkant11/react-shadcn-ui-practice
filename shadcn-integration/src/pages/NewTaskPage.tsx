@@ -1,12 +1,11 @@
 import { ArrowLeft } from "lucide-react";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 
 import TodoForm from "@/components/todo/TodoForm";
 import { Button } from "@/components/ui/button";
 import { useTodos } from "@/hooks/useTodos";
 
 const NewTaskPage = () => {
-  const navigate = useNavigate();
   const { addTodo } = useTodos();
 
   return (
@@ -29,11 +28,11 @@ const NewTaskPage = () => {
           New task
         </h1>
         <p className="text-sm text-muted-foreground">
-          Capture the task, then add the details.
+          Create new task with due date and priority.
         </p>
       </header>
 
-      <TodoForm addTodo={addTodo} onCreated={() => navigate("/tasks")} />
+      <TodoForm addTodo={addTodo}/>
     </main>
   );
 };

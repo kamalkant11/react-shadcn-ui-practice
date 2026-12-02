@@ -1,5 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarDays, Flag, ListPlus, Plus, Tag, Type } from "lucide-react";
+import {
+  AlignLeft,
+  CalendarDays,
+  Flag,
+  ListPlus,
+  Plus,
+  Tag,
+  Type,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import {
   Controller,
@@ -31,6 +39,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import {
   parseTags,
   todoFormSchema,
@@ -38,10 +47,10 @@ import {
   type TodoFormValues,
 } from "@/schemas/todo";
 import type { NewTodo } from "@/types/todo";
+import { useNavigate } from "react-router";
 
 interface TodoFormProps {
   addTodo: (todo: NewTodo, onSuccess?: () => void) => void;
-  onCreated?: () => void;
 }
 
 interface FieldMessageProps {
@@ -69,13 +78,15 @@ const FieldMessage = ({ error, children }: FieldMessageProps) => (
   </div>
 );
 
-const TodoForm = ({ addTodo, onCreated }: TodoFormProps) => {
+const TodoForm = ({ addTodo }: TodoFormProps) => {
+  const navigate = useNavigate();
   const today = new Date().toISOString().slice(0, 10);
 
   const form = useForm<TodoFormValues>({
     resolver: zodResolver(todoFormSchema),
     defaultValues: {
       title: "",
+      description: "",
       dueDate: "",
       priority: "medium",
       tags: "",
@@ -87,13 +98,14 @@ const TodoForm = ({ addTodo, onCreated }: TodoFormProps) => {
     addTodo(
       {
         title: values.title,
+        description: values.description ?? "",
         dueDate: values.dueDate ?? "",
         priority: values.priority,
         tags: parseTags(values.tags),
       },
       () => {
         form.reset();
-        onCreated?.();
+        navigate("/tasks", { replace: true });
       },
     );
   };
@@ -143,6 +155,37 @@ const TodoForm = ({ addTodo, onCreated }: TodoFormProps) => {
                   <FieldMessage error={fieldState.error}>
                     <FieldDescription className="text-xs">
                       Keep it short and action-focused.
+                    </FieldDescription>
+                  </FieldMessage>
+                </Field>
+              )}
+            />
+
+            <Controller
+              name="description"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor={field.name} className="gap-1.5">
+                    <AlignLeft className="size-3.5 text-muted-foreground" />
+                    Description
+                    <span className="font-normal text-muted-foreground">
+                      Optional
+                    </span>
+                  </FieldLabel>
+                  <Textarea
+                    {...field}
+                    value={field.value ?? ""}
+                    id={field.name}
+                    rows={3}
+                    maxLength={500}
+                    className="min-h-20 resize-y"
+                    placeholder="Add notes, links, or extra context..."
+                    aria-invalid={fieldState.invalid}
+                  />
+                  <FieldMessage error={fieldState.error}>
+                    <FieldDescription className="text-xs">
+                      Up to 500 characters.
                     </FieldDescription>
                   </FieldMessage>
                 </Field>

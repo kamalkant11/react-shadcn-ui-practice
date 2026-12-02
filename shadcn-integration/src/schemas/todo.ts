@@ -17,6 +17,12 @@ export const todoFormSchema = z.object({
     .min(1, "Title is required.")
     .max(100, "Title must be 100 characters or less."),
 
+  description: z
+    .string()
+    .trim()
+    .max(500, "Description must be 500 characters or less.")
+    .optional(),
+
   // Optional: empty string is allowed; if filled, it must be a real date
   // and cannot be earlier than today.
   dueDate: z

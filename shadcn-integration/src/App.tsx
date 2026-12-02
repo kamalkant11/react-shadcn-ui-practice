@@ -1,23 +1,9 @@
-// import CyclicDependency from "./pages/practice-pages/CyclicDependency";
-// import ExampleUseMemo from "./pages/practice-pages/ExampleUseMemo";
-// import FirstPage from "./pages/practice-pages/FirstPage";
-// import LoginPage from "./pages/practice-pages/LoginPage";
-import TodoPage from "./pages/TodoPage";
+import { RouterProvider } from "react-router/dom";
+
+import { router } from "@/router";
 
 function App() {
-  return (
-    <div>
-      {/* <FirstPage />
-
-      <LoginPage />
-
-      <CyclicDependency />
-
-      <ExampleUseMemo /> */}
-
-      <TodoPage />
-    </div>
-  );
+  return <RouterProvider router={router} />;
 }
 
 export default App;

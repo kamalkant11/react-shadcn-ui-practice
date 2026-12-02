@@ -56,7 +56,7 @@ const TaskDetailPage = () => {
     void deleteTodo(() => navigate("/tasks", { replace: true }));
   };
 
-  if (!id || !todo) {
+  if (!id) {
     return (
       <main className="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col items-center justify-center gap-3 px-4 text-center">
         <div className="flex size-11 items-center justify-center rounded-xl bg-muted text-muted-foreground">
@@ -109,6 +109,26 @@ const TaskDetailPage = () => {
             Back to all tasks
           </Button>
         </div>
+      </main>
+    );
+  }
+
+  if (!todo) {
+    return (
+      <main className="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col items-center justify-center gap-3 px-4 text-center">
+        <div className="flex size-11 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+          <SearchX className="size-5" />
+        </div>
+        <h1 className="text-xl font-bold tracking-tight">Task not found</h1>
+        <p className="max-w-sm text-sm text-muted-foreground">
+          No task matches the id{" "}
+          <span className="font-mono text-foreground">{id}</span>. It may have
+          been deleted.
+        </p>
+        <Button nativeButton={false} render={<Link to="/tasks" />}>
+          <ArrowLeft className="size-4" />
+          Back to all tasks
+        </Button>
       </main>
     );
   }
@@ -207,20 +227,20 @@ const TaskDetailPage = () => {
             </div>
 
             <div className="rounded-lg border bg-muted/20 p-3">
-              <p className="mb-1.5 text-xs font-medium text-muted-foreground">
-                Tags
-              </p>
-              {tags.length > 0 ? (
-                <div className="flex flex-wrap gap-1.5">
-                  {tags.map((tag) => (
-                    <Badge key={tag} variant="outline" className="font-normal">
-                      #{tag}
-                    </Badge>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground/80">No tags</p>
-              )}
+            <p className="mb-1.5 text-xs font-medium text-muted-foreground">
+              Tags
+            </p>
+            {tags.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5">
+                {tags.map((tag) => (
+                  <Badge key={tag} variant="outline" className="font-normal">
+                    #{tag}
+                  </Badge>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground/80">No tags</p>
+            )}
             </div>
           </div>
 

@@ -1,7 +1,8 @@
 import type { Priority } from "@/schemas/todo";
 
 export interface Todo {
-  id: number;
+  /** json-server generates string IDs. */
+  id: string;
   title: string;
   completed: boolean;
   dueDate: string;
@@ -9,7 +10,7 @@ export interface Todo {
   tags: string[];
 }
 
-/** Everything the form provides; the hook adds id + completed. */
+/** Everything the form provides; the API adds id + completed. */
 export type NewTodo = Omit<Todo, "id" | "completed">;
 
 export type TodoFilter = "all" | "active" | "completed";

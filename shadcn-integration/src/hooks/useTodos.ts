@@ -49,7 +49,7 @@ export function useTodos() {
   });
 
   const updateTodoMutation = useMutation({
-    mutationFn: ({ id, completed }: { id: number; completed: boolean }) =>
+    mutationFn: ({ id, completed }: { id: string; completed: boolean }) =>
       updateTodoApi(id, { completed }),
 
     onSuccess: () => {
@@ -75,12 +75,12 @@ export function useTodos() {
   };
 
   // Delete a todo
-  const deleteTodo = (id: number) => {
+  const deleteTodo = (id: string) => {
     deleteTodoMutation.mutate(id);
   };
 
   // Toggle a todo's completed status
-  const toggleTodo = (id: number) => {
+  const toggleTodo = (id: string) => {
     const todo = todos.find((todo) => todo.id === id);
 
     if (!todo) return;

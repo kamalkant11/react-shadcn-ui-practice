@@ -9,8 +9,8 @@ import { Priority } from "@/schemas/todo";
 
 interface TodoItemProps {
   todo: Todo;
-  onDeleteTodo: (id: number) => void;
-  onToggleTodo: (id: number) => void;
+  onDeleteTodo: (id: string) => void;
+  onToggleTodo: (id: string) => void;
 }
 
 const priorityConfig = {

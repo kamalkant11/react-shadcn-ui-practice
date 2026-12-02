@@ -15,12 +15,13 @@ export async function fetchTodosApi(): Promise<Todo[]> {
 }
 
 export async function createTodoApi(newTodo: NewTodo): Promise<Todo> {
-  const response = await fetch("API_URL", {
+  const response = await fetch(API_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(newTodo),
+    // json-server does not add `completed`, so the API sets the default.
+    body: JSON.stringify({ ...newTodo, completed: false }),
   });
 
   if (!response.ok) {
@@ -30,7 +31,7 @@ export async function createTodoApi(newTodo: NewTodo): Promise<Todo> {
   return response.json();
 }
 
-export async function deleteTodoApi(id: number): Promise<void> {
+export async function deleteTodoApi(id: string): Promise<void> {
   const response = await fetch(`${API_URL}/${id}`, {
     method: "DELETE",
   });
@@ -41,7 +42,7 @@ export async function deleteTodoApi(id: number): Promise<void> {
 }
 
 export async function updateTodoApi(
-  id: number,
+  id: string,
   updates: Partial<Todo>,
 ): Promise<Todo> {
   const response = await fetch(`${API_URL}/${id}`, {
@@ -56,21 +57,11 @@ export async function updateTodoApi(
     throw new Error("Failed to update todo");
   }
 
-  return response.json()
+  return response.json();
 }
 
 export async function deleteCompletedTodosApi(
   completedTodos: Todo[],
 ): Promise<void> {
-  await Promise.all(
-    completedTodos.map((todo) =>
-      fetch(`http://localhost:3000/todos/${todo.id}`, {
-        method: "DELETE",
-      }).then((response) => {
-        if (!response.ok) {
-          throw new Error(`Failed to delete todo ${todo.id}`);
-        }
-      }),
-    ),
-  );
+  await Promise.all(completedTodos.map((todo) => deleteTodoApi(todo.id)));
 }

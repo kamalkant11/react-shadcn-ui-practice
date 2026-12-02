@@ -11,7 +11,7 @@ const NotFoundPage = () => {
         That URL doesn&apos;t exist in this app yet.
       </p>
 
-      <Button render={<Link to="/tasks" />} className="mt-2">
+      <Button nativeButton={false} render={<Link to="/tasks" />} className="mt-2">
         Back to all tasks
       </Button>
     </main>

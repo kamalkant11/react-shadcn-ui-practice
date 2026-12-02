@@ -2,9 +2,9 @@ import { createBrowserRouter, Navigate } from "react-router";
 
 import AppLayout from "@/layouts/AppLayout";
 import AnalyticsPage from "@/pages/AnalyticsPage";
-import CompletedPage from "@/pages/CompletedPage";
+import NewTaskPage from "@/pages/NewTaskPage";
 import NotFoundPage from "@/pages/NotFoundPage";
-import TodoPage from "@/pages/TodoPage";
+import TasksPage from "@/pages/TasksPage";
 
 export const router = createBrowserRouter([
   {
@@ -12,8 +12,8 @@ export const router = createBrowserRouter([
     element: <AppLayout />,
     children: [
       { index: true, element: <Navigate to="/tasks" replace /> },
-      { path: "tasks", element: <TodoPage /> },
-      { path: "completed", element: <CompletedPage /> },
+      { path: "tasks", element: <TasksPage /> },
+      { path: "tasks/new", element: <NewTaskPage /> },
       { path: "analytics", element: <AnalyticsPage /> },
       { path: "*", element: <NotFoundPage /> },
     ],

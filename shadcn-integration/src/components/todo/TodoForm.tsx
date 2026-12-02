@@ -40,7 +40,8 @@ import {
 import type { NewTodo } from "@/types/todo";
 
 interface TodoFormProps {
-  addTodo: (todo: NewTodo) => void;
+  addTodo: (todo: NewTodo, onSuccess?: () => void) => void;
+  onCreated?: () => void;
 }
 
 interface FieldMessageProps {
@@ -68,7 +69,7 @@ const FieldMessage = ({ error, children }: FieldMessageProps) => (
   </div>
 );
 
-const TodoForm = ({ addTodo }: TodoFormProps) => {
+const TodoForm = ({ addTodo, onCreated }: TodoFormProps) => {
   const today = new Date().toISOString().slice(0, 10);
 
   const form = useForm<TodoFormValues>({
@@ -83,13 +84,18 @@ const TodoForm = ({ addTodo }: TodoFormProps) => {
   });
 
   const onSubmit = (values: TodoFormValues) => {
-    addTodo({
-      title: values.title,
-      dueDate: values.dueDate ?? "",
-      priority: values.priority,
-      tags: parseTags(values.tags),
-    });
-    form.reset();
+    addTodo(
+      {
+        title: values.title,
+        dueDate: values.dueDate ?? "",
+        priority: values.priority,
+        tags: parseTags(values.tags),
+      },
+      () => {
+        form.reset();
+        onCreated?.();
+      },
+    );
   };
 
   return (

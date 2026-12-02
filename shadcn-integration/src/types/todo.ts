@@ -12,5 +12,3 @@ export interface Todo {
 
 /** Everything the form provides; the API adds id + completed. */
 export type NewTodo = Omit<Todo, "id" | "completed">;
-
-export type TodoFilter = "all" | "active" | "completed";

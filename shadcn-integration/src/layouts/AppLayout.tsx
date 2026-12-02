@@ -1,10 +1,10 @@
-import { BarChart3, CheckCircle2, ListTodo } from "lucide-react";
+import { BarChart3, ListTodo, Plus } from "lucide-react";
 import { NavLink, Outlet } from "react-router";
 import { cn } from "cn";
 
 const navItems = [
   { to: "/tasks", label: "All Tasks", icon: ListTodo },
-  { to: "/completed", label: "Completed", icon: CheckCircle2 },
+  { to: "/tasks/new", label: "New Task", icon: Plus },
   { to: "/analytics", label: "Analytics", icon: BarChart3 },
 ];
 

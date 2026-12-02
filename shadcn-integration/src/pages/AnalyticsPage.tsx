@@ -12,7 +12,12 @@ const AnalyticsPage = () => {
         </p>
       </header>
 
-      <Button render={<Link to="/tasks" />} variant="outline" className="w-fit">
+      <Button
+        nativeButton={false}
+        render={<Link to="/tasks" />}
+        variant="outline"
+        className="w-fit"
+      >
         Back to all tasks
       </Button>
     </main>

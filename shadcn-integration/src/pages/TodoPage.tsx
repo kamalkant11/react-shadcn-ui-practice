@@ -5,10 +5,13 @@ import TodoList from "@/components/todo/TodoList";
 import { Button } from "@/components/ui/button";
 import { useTodos } from "@/hooks/useTodos";
 import type { TodoFilter } from "@/types/todo";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const TodoPage = () => {
   const {
     todos,
+    loading,
+    error,
     filter,
     setFilter,
     totalCount,
@@ -78,7 +81,24 @@ const TodoPage = () => {
           </div>
         )}
 
-        {totalCount > 0 && todos.length === 0 ? (
+        {loading ? (
+          <div className="flex flex-col gap-3">
+            {[1, 2, 3].map((item) => (
+              <div key={item} className="rounded-xl border p-4 space-y-3">
+                <Skeleton className="h-5 w-3/4" />
+                <Skeleton className="h-4 w-1/2" />
+                <Skeleton className="h-8 w-20" />
+              </div>
+            ))}
+          </div>
+        ) : error ? (
+          <div className="rounded-xl border border-destructive/30 p-6 text-center">
+            <p className="text-sm text-destructive">{error}</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Something went wrong. Please try again
+            </p>
+          </div>
+        ) : todos.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted-foreground">
             No {filter} tasks right now.
           </p>

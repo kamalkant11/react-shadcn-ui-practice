@@ -1,0 +1,47 @@
+{
+  "todos": [
+    {
+      "id": "1",
+      "title": "Learn TanStack Query",
+      "completed": true,
+      "dueDate": "2026-12-03",
+      "priority": "high",
+      "tags": [
+        "learning",
+        "react"
+      ]
+    },
+    {
+      "id": "2",
+      "title": "Complete Todo API integration",
+      "completed": true,
+      "dueDate": "2026-12-05",
+      "priority": "medium",
+      "tags": [
+        "project"
+      ]
+    },
+    {
+      "id": "3",
+      "title": "Review TypeScript concepts",
+      "completed": true,
+      "dueDate": "2026-12-01",
+      "priority": "low",
+      "tags": [
+        "typescript",
+        "revision"
+      ]
+    },
+    {
+      "id": "4",
+      "title": "Practice React Hook Form",
+      "completed": true,
+      "dueDate": "2026-12-08",
+      "priority": "high",
+      "tags": [
+        "react",
+        "forms"
+      ]
+    }
+  ]
+}

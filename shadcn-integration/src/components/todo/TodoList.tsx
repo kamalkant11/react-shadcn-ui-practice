@@ -3,8 +3,8 @@ import type { Todo } from "@/types/todo";
 
 interface TodoListProps {
   todos: Todo[];
-  onDeleteTodo: (id: number) => void;
-  onToggleTodo: (id: number) => void;
+  onDeleteTodo: (id: string) => void;
+  onToggleTodo: (id: string) => void;
 }
 
 const TodoList = ({ todos, onDeleteTodo, onToggleTodo }: TodoListProps) => {

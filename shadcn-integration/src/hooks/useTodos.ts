@@ -1,87 +1,73 @@
-import { useLocalStorage } from "./useLocalStorage";
-import type { NewTodo, Todo, TodoFilter } from "@/types/todo";
 import {
-  fetchTodosApi,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+
+import {
   createTodoApi,
-  deleteTodoApi,
-  updateTodoApi,
   deleteCompletedTodosApi,
+  deleteTodoApi,
+  fetchTodosApi,
+  updateTodoApi,
 } from "@/api/todosApi";
-import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import type { NewTodo, Todo } from "@/types/todo";
 
 export function useTodos() {
-  // Fetch todos and store them in React Query's cache
+  // Fetch todos and store them in React Query's cache.
   const todosQuery = useQuery({
     queryKey: ["todos"],
     queryFn: fetchTodosApi,
   });
 
-  // Get todos from the query cache
+  // All todos; the page decides which subset to display.
   const todos = todosQuery.data ?? [];
 
-  // Query states
   const loading = todosQuery.isPending;
   const error = todosQuery.error?.message ?? null;
 
-  // Persist filter selection in localStorage
-  const [filter, setFilter] = useLocalStorage<TodoFilter>("todo_filter", "all");
-
-  // Access the query cache to update it locally
+  // Access the query cache to update it after mutations.
   const queryClient = useQueryClient();
+
+  const invalidateTodos = () =>
+    queryClient.invalidateQueries({ queryKey: ["todos"] });
 
   const createTodoMutation = useMutation({
     mutationFn: createTodoApi,
-
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["todos"],
-      });
-    },
+    onSuccess: invalidateTodos,
   });
 
   const deleteTodoMutation = useMutation({
     mutationFn: deleteTodoApi,
-
-    onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: ["todos"],
-      }),
+    onSuccess: invalidateTodos,
   });
 
   const updateTodoMutation = useMutation({
     mutationFn: ({ id, completed }: { id: string; completed: boolean }) =>
       updateTodoApi(id, { completed }),
-
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["todos"],
-      });
-    },
+    onSuccess: invalidateTodos,
   });
 
   const clearCompletedMutation = useMutation({
     mutationFn: deleteCompletedTodosApi,
-
-    onSettled: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["todos"],
-      });
-    },
+    onSettled: invalidateTodos,
   });
 
-  // Add a todo
-  const addTodo = (newTodo: NewTodo) => {
-    createTodoMutation.mutate(newTodo);
+  // Add a todo. The optional callback runs after the server confirms,
+  // and after the list has been invalidated.
+  const addTodo = (newTodo: NewTodo, onSuccess?: () => void) => {
+    createTodoMutation.mutate(newTodo, { onSuccess });
   };
 
-  // Delete a todo
+  // Delete a todo.
   const deleteTodo = (id: string) => {
     deleteTodoMutation.mutate(id);
   };
 
-  // Toggle a todo's completed status
+  // Toggle a todo's completed status. Always searches the full list,
+  // never a filtered subset.
   const toggleTodo = (id: string) => {
-    const todo = todos.find((todo) => todo.id === id);
+    const todo = todos.find((item) => item.id === id);
 
     if (!todo) return;
 
@@ -91,7 +77,7 @@ export function useTodos() {
     });
   };
 
-  // Clear all completed todos
+  // Clear all completed todos.
   const clearCompleted = () => {
     const completedTodos = todos.filter((todo) => todo.completed);
 
@@ -99,32 +85,22 @@ export function useTodos() {
 
     clearCompletedMutation.mutate(completedTodos);
   };
-  // Calculate counts
+
+  // Calculate counts from the full list.
   const totalCount = todos.length;
-
   const completedCount = todos.filter((todo) => todo.completed).length;
-
   const activeCount = totalCount - completedCount;
 
-  // Filter todos
-  const filteredTodos = todos.filter((todo) => {
-    if (filter === "active") return !todo.completed;
-    if (filter === "completed") return todo.completed;
-    return true;
-  });
-
   return {
-    todos: filteredTodos,
+    todos,
     loading,
     error,
-    filter,
-    setFilter,
     addTodo,
     deleteTodo,
     toggleTodo,
+    clearCompleted,
     totalCount,
     completedCount,
     activeCount,
-    clearCompleted,
   };
 }

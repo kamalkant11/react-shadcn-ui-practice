@@ -1,0 +1,137 @@
+import { Plus, Trash2 } from "lucide-react";
+import { Link } from "react-router";
+
+import TodoList from "@/components/todo/TodoList";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useTodos } from "@/hooks/useTodos";
+
+const TasksPage = () => {
+  const {
+    todos,
+    loading,
+    error,
+    deleteTodo,
+    toggleTodo,
+    clearCompleted,
+  } = useTodos();
+
+  const activeTodos = todos.filter((todo) => !todo.completed);
+  const completedTodos = todos.filter((todo) => todo.completed);
+
+  return (
+    <main className="relative min-h-[calc(100svh-3.25rem)] overflow-hidden bg-background px-4 pb-8 pt-6 text-foreground">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-linear-to-b from-secondary/30 via-secondary/10 to-transparent"
+      />
+
+      <div className="relative mx-auto flex w-full max-w-xl flex-col gap-5">
+        <header className="flex items-start justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
+              All tasks
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Plan your day, one task at a time.
+            </p>
+          </div>
+
+          <Button
+            nativeButton={false}
+            render={<Link to="/tasks/new" />}
+            className="shrink-0"
+          >
+            <Plus className="size-4" />
+            New task
+          </Button>
+        </header>
+
+        {loading ? (
+          <div className="flex flex-col gap-3">
+            {[1, 2, 3].map((item) => (
+              <div key={item} className="space-y-3 rounded-xl border p-4">
+                <Skeleton className="h-5 w-3/4" />
+                <Skeleton className="h-4 w-1/2" />
+                <Skeleton className="h-8 w-20" />
+              </div>
+            ))}
+          </div>
+        ) : error ? (
+          <div className="rounded-xl border border-destructive/30 p-6 text-center">
+            <p className="text-sm text-destructive">{error}</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Something went wrong. Please try again.
+            </p>
+          </div>
+        ) : todos.length === 0 ? (
+          <div className="rounded-xl border border-dashed p-8 text-center">
+            <p className="text-sm text-muted-foreground">
+              No tasks yet. Create your first one.
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-6">
+            <section className="space-y-2">
+              <h2 className="text-sm font-semibold">
+                Active{" "}
+                <span className="font-normal text-muted-foreground">
+                  ({activeTodos.length})
+                </span>
+              </h2>
+
+              {activeTodos.length === 0 ? (
+                <p className="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">
+                  No active tasks. You&apos;re all caught up.
+                </p>
+              ) : (
+                <TodoList
+                  todos={activeTodos}
+                  onDeleteTodo={deleteTodo}
+                  onToggleTodo={toggleTodo}
+                />
+              )}
+            </section>
+
+            <section className="space-y-2">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-sm font-semibold">
+                  Completed{" "}
+                  <span className="font-normal text-muted-foreground">
+                    ({completedTodos.length})
+                  </span>
+                </h2>
+
+                {completedTodos.length > 0 && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={clearCompleted}
+                    className="text-muted-foreground hover:text-destructive"
+                  >
+                    <Trash2 className="size-3.5" />
+                    Clear completed
+                  </Button>
+                )}
+              </div>
+
+              {completedTodos.length === 0 ? (
+                <p className="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">
+                  Nothing completed yet.
+                </p>
+              ) : (
+                <TodoList
+                  todos={completedTodos}
+                  onDeleteTodo={deleteTodo}
+                  onToggleTodo={toggleTodo}
+                />
+              )}
+            </section>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+};
+
+export default TasksPage;

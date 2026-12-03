@@ -1,38 +1,18 @@
 import { CalendarDays, Trash2 } from "lucide-react";
+import { Link } from "react-router";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { formatDueDate, priorityConfig } from "@/lib/todoDisplay";
 import type { Todo } from "@/types/todo";
-import { Priority } from "@/schemas/todo";
 
 interface TodoItemProps {
   todo: Todo;
   onDeleteTodo: (id: string) => void;
   onToggleTodo: (id: string) => void;
 }
-
-const priorityConfig = {
-  low: { label: "Low", variant: "secondary" },
-  medium: { label: "Medium", variant: "default" },
-  high: { label: "High", variant: "destructive" },
-} as const satisfies Record<
-  Priority,
-  { label: string; variant: "secondary" | "default" | "destructive" }
->;
-
-const formatDueDate = (value: string) => {
-  const date = new Date(`${value}T00:00:00`);
-
-  if (Number.isNaN(date.getTime())) return value;
-
-  return new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(date);
-};
 
 const TodoItem = ({ todo, onDeleteTodo, onToggleTodo }: TodoItemProps) => {
   const priority = todo.priority ? priorityConfig[todo.priority] : null;
@@ -44,12 +24,20 @@ const TodoItem = ({ todo, onDeleteTodo, onToggleTodo }: TodoItemProps) => {
 
   return (
     <Card
-      className={`flex w-full flex-col gap-3 border-2 px-4 py-4 shadow-lg transition-all duration-200 sm:flex-row sm:items-start sm:justify-between ${
+      className={`relative flex w-full flex-col gap-3 border-2 px-4 py-4 shadow-lg transition-all duration-200 sm:flex-row sm:items-start sm:justify-between ${
         todo.completed
           ? "bg-muted/50 border-primary/40 opacity-75"
           : "bg-card border-border"
       }`}
     >
+      {/* Stretched link: makes the whole card clickable without nesting
+          the checkbox and delete button inside an anchor. */}
+      <Link
+        to={`/task/${todo.id}`}
+        aria-label={`View details for ${todo.title}`}
+        className="absolute inset-0 z-0 rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none"
+      />
+
       <div className="min-w-0 space-y-2">
         <CardTitle
           className={`text-lg wrap-break ${
@@ -58,8 +46,16 @@ const TodoItem = ({ todo, onDeleteTodo, onToggleTodo }: TodoItemProps) => {
               : "text-card-foreground"
           }`}
         >
-          {todo.title}
+          <span className="underline-offset-4 group-hover/card:underline">
+            {todo.title}
+          </span>
         </CardTitle>
+
+        {todo.description?.trim() && (
+          <p className="line-clamp-2 text-sm text-muted-foreground">
+            {todo.description}
+          </p>
+        )}
 
         <div className="flex flex-wrap items-center gap-1.5">
           {priority && (
@@ -84,7 +80,7 @@ const TodoItem = ({ todo, onDeleteTodo, onToggleTodo }: TodoItemProps) => {
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-3 self-end sm:self-start">
+      <div className="relative z-10 flex shrink-0 items-center gap-3 self-end sm:self-start">
         <Checkbox
           className="rounded-md p-4"
           checked={todo.completed}

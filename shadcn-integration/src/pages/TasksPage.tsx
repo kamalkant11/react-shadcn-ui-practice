@@ -1,4 +1,4 @@
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, RotateCcw, Trash2 } from "lucide-react";
 import { useMemo } from "react";
 import { Link } from "react-router";
 
@@ -7,7 +7,7 @@ import TodoList from "@/components/todo/TodoList";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTodos } from "@/hooks/useTodos";
-import { filterTasks } from "@/lib/taskView";
+import { filterTasks, sortTasks } from "@/lib/taskView";
 import { useTaskViewStore } from "@/stores/taskViewStore";
 
 const TasksPage = () => {
@@ -20,15 +20,17 @@ const TasksPage = () => {
     clearCompleted,
   } = useTodos();
 
-  // The page needs the query and priority, so it subscribes to them now.
+  // The page needs the filters, so it subscribes to them now.
   // Unlike Step 1, this page must re-render when they change.
   const searchQuery = useTaskViewStore((state) => state.searchQuery);
   const priority = useTaskViewStore((state) => state.priority);
+  const sortBy = useTaskViewStore((state) => state.sortBy);
+  const resetFilters = useTaskViewStore((state) => state.resetFilters);
 
-  // Derived state: never stored. Recompute only when todos or filters change.
+  // Derived state: never stored. Filter first, then sort the result.
   const visibleTodos = useMemo(
-    () => filterTasks(todos, { searchQuery, priority }),
-    [todos, searchQuery, priority],
+    () => sortTasks(filterTasks(todos, { searchQuery, priority }), sortBy),
+    [todos, searchQuery, priority, sortBy],
   );
 
   const activeTodos = visibleTodos.filter((todo) => !todo.completed);
@@ -96,6 +98,18 @@ const TasksPage = () => {
             <p className="mt-1 text-xs text-muted-foreground">
               Try a different search term or priority.
             </p>
+            {hasActiveFilters && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={resetFilters}
+                className="mt-3"
+              >
+                <RotateCcw className="size-3.5" />
+                Reset filters
+              </Button>
+            )}
           </div>
         ) : (
           <div className="flex flex-col gap-6">

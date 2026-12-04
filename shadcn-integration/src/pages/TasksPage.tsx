@@ -1,10 +1,14 @@
 import { Plus, Trash2 } from "lucide-react";
+import { useMemo } from "react";
 import { Link } from "react-router";
 
+import TaskFilterBar from "@/components/todo/TaskFilterBar";
 import TodoList from "@/components/todo/TodoList";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTodos } from "@/hooks/useTodos";
+import { filterTasks } from "@/lib/taskView";
+import { useTaskViewStore } from "@/stores/taskViewStore";
 
 const TasksPage = () => {
   const {
@@ -16,8 +20,20 @@ const TasksPage = () => {
     clearCompleted,
   } = useTodos();
 
-  const activeTodos = todos.filter((todo) => !todo.completed);
-  const completedTodos = todos.filter((todo) => todo.completed);
+  // The page needs the query and priority, so it subscribes to them now.
+  // Unlike Step 1, this page must re-render when they change.
+  const searchQuery = useTaskViewStore((state) => state.searchQuery);
+  const priority = useTaskViewStore((state) => state.priority);
+
+  // Derived state: never stored. Recompute only when todos or filters change.
+  const visibleTodos = useMemo(
+    () => filterTasks(todos, { searchQuery, priority }),
+    [todos, searchQuery, priority],
+  );
+
+  const activeTodos = visibleTodos.filter((todo) => !todo.completed);
+  const completedTodos = visibleTodos.filter((todo) => todo.completed);
+  const hasActiveFilters = searchQuery.trim() !== "" || priority !== "all";
 
   return (
     <main className="relative min-h-[calc(100svh-3.25rem)] overflow-hidden bg-background px-4 pb-8 pt-6 text-foreground">
@@ -47,6 +63,8 @@ const TasksPage = () => {
           </Button>
         </header>
 
+        <TaskFilterBar />
+
         {loading ? (
           <div className="flex flex-col gap-3">
             {[1, 2, 3].map((item) => (
@@ -70,8 +88,21 @@ const TasksPage = () => {
               No tasks yet. Create your first one.
             </p>
           </div>
+        ) : visibleTodos.length === 0 ? (
+          <div className="rounded-xl border border-dashed p-8 text-center">
+            <p className="text-sm text-muted-foreground">
+              No tasks match your search and priority.
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Try a different search term or priority.
+            </p>
+          </div>
         ) : (
           <div className="flex flex-col gap-6">
+            <p className="text-xs text-muted-foreground">
+              Showing {visibleTodos.length} of {todos.length} tasks
+            </p>
+
             <section className="space-y-2">
               <h2 className="text-sm font-semibold">
                 Active{" "}
@@ -82,7 +113,9 @@ const TasksPage = () => {
 
               {activeTodos.length === 0 ? (
                 <p className="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">
-                  No active tasks. You&apos;re all caught up.
+                  {hasActiveFilters
+                    ? "No active tasks match your filters."
+                    : "No active tasks. You're all caught up."}
                 </p>
               ) : (
                 <TodoList
@@ -110,14 +143,16 @@ const TasksPage = () => {
                     className="text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 className="size-3.5" />
-                    Clear completed
+                    Clear all completed
                   </Button>
                 )}
               </div>
 
               {completedTodos.length === 0 ? (
                 <p className="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">
-                  Nothing completed yet.
+                  {hasActiveFilters
+                    ? "No completed tasks match your filters."
+                    : "Nothing completed yet."}
                 </p>
               ) : (
                 <TodoList

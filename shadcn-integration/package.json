@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "server": "json-server --watch db.json --port 3000"
+    "server": "json-server db.json --port 3000"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

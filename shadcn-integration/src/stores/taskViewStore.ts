@@ -12,23 +12,46 @@ interface TaskViewState {
   searchQuery: string;
   priority: PriorityFilter;
   sortBy: SortBy;
+  isSelecting: boolean;
+  selectedIds: string[];
+
   setSearchQuery: (value: string) => void;
   setPriority: (priority: PriorityFilter) => void;
   setSortBy: (sortBy: SortBy) => void;
   resetFilters: () => void;
+
+  startSelecting: () => void;
+  stopSelecting: () => void;
+  toggleSelected: (id: string) => void;
+  setSelection: (ids: string[]) => void;
+  clearSelection: () => void;
 }
 
 export const useTaskViewStore = create<TaskViewState>()((set) => ({
   searchQuery: "",
   priority: "all",
   sortBy: "dueDate",
-
-  // `set` merges the partial object into the current state, so future
-  // fields (selectedIds) will not be erased.
-  setSearchQuery: (value) => set({ searchQuery: value }),
-  setPriority: (priority) => set({ priority }),
+  isSelecting: false,
+  selectedIds: [],
+  setSearchQuery: (value) => set({ searchQuery: value, selectedIds: [] }),
+  setPriority: (priority) => set({ priority, selectedIds: [] }),
   setSortBy: (sortBy) => set({ sortBy }),
 
-  // Sorting is a display preference, not a filter, so it is left alone.
-  resetFilters: () => set({ searchQuery: "", priority: "all" }),
+  resetFilters: () =>
+    set({ searchQuery: "", priority: "all", selectedIds: [] }),
+
+  startSelecting: () => set({ isSelecting: true, selectedIds: [] }),
+  stopSelecting: () => set({ isSelecting: false, selectedIds: [] }),
+
+  // Zustand actions receive the previous state, so we can build a new
+  // array without mutating the old one.
+  toggleSelected: (id) =>
+    set((state) => ({
+      selectedIds: state.selectedIds.includes(id)
+        ? state.selectedIds.filter((selectedId) => selectedId !== id)
+        : [...state.selectedIds, id],
+    })),
+
+  setSelection: (ids) => set({ selectedIds: ids }),
+  clearSelection: () => set({ selectedIds: [] }),
 }));

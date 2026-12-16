@@ -46,7 +46,7 @@ export function useTodos() {
   });
 
   const updateTodoMutation = useMutation({
-    mutationFn: ({ id, completed }: { id: string; completed: boolean }) =>
+    mutationFn: ({ id, completed }: { id: number; completed: boolean }) =>
       updateTodoApi(id, { completed }),
     onSuccess: invalidateTodos,
   });
@@ -59,7 +59,7 @@ export function useTodos() {
   // One mutation for both "mark complete" and "mark active": only the
   // `completed` value changes, so there is no need for two mutations.
   const bulkUpdateMutation = useMutation({
-    mutationFn: ({ ids, completed }: { ids: string[]; completed: boolean }) =>
+    mutationFn: ({ ids, completed }: { ids: number[]; completed: boolean }) =>
       updateManyTodosApi(ids, { completed }),
     onSettled: invalidateTodos,
   });
@@ -76,13 +76,13 @@ export function useTodos() {
   };
 
   // Delete a todo.
-  const deleteTodo = (id: string) => {
+  const deleteTodo = (id: number) => {
     deleteTodoMutation.mutate(id);
   };
 
   // Toggle a todo's completed status. Always searches the full list,
   // never a filtered subset.
-  const toggleTodo = (id: string) => {
+  const toggleTodo = (id: number) => {
     const todo = todos.find((item) => item.id === id);
 
     if (!todo) return;
@@ -106,14 +106,14 @@ export function useTodos() {
   // a pointless network request. Each action clears the other mutation's
   // error first, so the bar never shows a stale message from a previous
   // operation.
-  const bulkComplete = (ids: string[]) => {
+  const bulkComplete = (ids: number[]) => {
     if (ids.length === 0) return;
 
     bulkDeleteMutation.reset();
     bulkUpdateMutation.mutate({ ids, completed: true });
   };
 
-  const bulkActivate = (ids: string[]) => {
+  const bulkActivate = (ids: number[]) => {
     if (ids.length === 0) return;
 
     bulkDeleteMutation.reset();
@@ -122,7 +122,7 @@ export function useTodos() {
 
   // The optional callback runs after the server confirms the delete, so
   // the page can exit select mode only when the work actually succeeded.
-  const bulkDelete = (ids: string[], onSuccess?: () => void) => {
+  const bulkDelete = (ids: number[], onSuccess?: () => void) => {
     if (ids.length === 0) return;
 
     bulkUpdateMutation.reset();

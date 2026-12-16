@@ -2,7 +2,7 @@ import type { Priority } from "@/schemas/todo";
 
 export interface Todo {
   /** json-server generates string IDs. */
-  id: string;
+  id: number;
   title: string;
   /** Optional because tasks created before this field have no description. */
   description?: string;

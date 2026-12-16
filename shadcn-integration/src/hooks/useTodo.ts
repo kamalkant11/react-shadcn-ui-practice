@@ -10,7 +10,7 @@ import type { Todo } from "@/types/todo";
  * seed this query from that cache. The detail page paints immediately and the
  * server is only reached on a direct URL load (or a refresh).
  */
-export function useTodo(id: string) {
+export function useTodo(id: number) {
   const queryClient = useQueryClient();
 
   const cachedTodo = queryClient

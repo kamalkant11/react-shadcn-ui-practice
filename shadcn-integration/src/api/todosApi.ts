@@ -1,6 +1,6 @@
 import type { NewTodo, Todo } from "@/types/todo";
 
-const API_URL = "http://localhost:3000/todos";
+const API_URL = "http://localhost:8080/todos";
 
 export async function fetchTodosApi(): Promise<Todo[]> {
   const response = await fetch(API_URL);
@@ -14,7 +14,7 @@ export async function fetchTodosApi(): Promise<Todo[]> {
   return data;
 }
 
-export async function fetchTodoApi(id: string): Promise<Todo | null> {
+export async function fetchTodoApi(id: number): Promise<Todo | null> {
   const response = await fetch(`${API_URL}/${id}`);
 
   // A missing task is a normal outcome on the detail route, not a failure.
@@ -46,7 +46,7 @@ export async function createTodoApi(newTodo: NewTodo): Promise<Todo> {
   return response.json();
 }
 
-export async function deleteTodoApi(id: string): Promise<void> {
+export async function deleteTodoApi(id: number): Promise<void> {
   const response = await fetch(`${API_URL}/${id}`, {
     method: "DELETE",
   });
@@ -63,7 +63,7 @@ export async function deleteTodoApi(id: string): Promise<void> {
 }
 
 export async function updateTodoApi(
-  id: string,
+  id: number,
   updates: Partial<Todo>,
 ): Promise<Todo> {
   const response = await fetch(`${API_URL}/${id}`, {
@@ -82,7 +82,7 @@ export async function updateTodoApi(
 }
 
 export async function updateManyTodosApi(
-  ids: string[],
+  ids: number[],
   updates: Partial<Todo>,
 ): Promise<void> {
   // json-server has no bulk endpoint, so this is one PATCH per task.
@@ -114,7 +114,7 @@ export async function updateManyTodosApi(
   }
 }
 
-export async function deleteManyTodosApi(ids: string[]): Promise<void> {
+export async function deleteManyTodosApi(ids: number[]): Promise<void> {
   // Parallel and best effort, for the same reason as the update above.
   // A 404 counts as success inside deleteTodoApi, so retries do not get
   // stuck on tasks that an earlier partial run already deleted.

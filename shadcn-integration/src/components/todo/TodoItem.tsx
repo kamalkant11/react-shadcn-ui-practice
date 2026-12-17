@@ -10,12 +10,12 @@ import type { Todo } from "@/types/todo";
 
 interface TodoItemProps {
   todo: Todo;
-  onDeleteTodo: (id: string) => void;
-  onToggleTodo: (id: string) => void;
+  onDeleteTodo: (id: number) => void;
+  onToggleTodo: (id: number) => void;
   /** Select mode: the card toggles selection instead of opening details. */
   selectable?: boolean;
   selected?: boolean;
-  onSelectTodo?: (id: string) => void;
+  onSelectTodo?: (id: number) => void;
 }
 
 const TodoItem = ({

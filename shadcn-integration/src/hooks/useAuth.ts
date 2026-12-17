@@ -1,12 +1,10 @@
+
 import { useCallback, useContext } from "react";
 
 import { AuthContext } from "@/context/AuthContext";
-import { isValidPassword } from "@/lib/auth";
+import { loginUserApi, registerUserApi } from "@/api/authApi";
+import type { RegisterFormValues, LoginFormValues } from "@/schemas/auth";
 
-/**
- * Auth hook. The context only holds state, so the actions live here:
- * `login` applies the password rule and `logout` clears the flag.
- */
 export function useAuth() {
   const context = useContext(AuthContext);
 
@@ -14,24 +12,33 @@ export function useAuth() {
     throw new Error("useAuth must be used inside an AuthProvider");
   }
 
-  const { isAuthenticated, setIsAuthenticated } = context;
+  const { isAuthenticated, setToken } = context;
 
-  const login = useCallback(
-    (password: string) => {
-      const isValid = isValidPassword(password);
+  const register = async (authData: RegisterFormValues) => {
+    const response = await registerUserApi(authData);
 
-      if (isValid) {
-        setIsAuthenticated(true);
-      }
+    if (!response.token) {
+      throw new Error("Authentication response did not contain a token");
+    }
 
-      return isValid;
-    },
-    [setIsAuthenticated],
-  );
+    setToken(response.token);
+    return response;
+  };
+
+  const login = async (authData: LoginFormValues) => {
+    const response = await loginUserApi(authData);
+
+    if (!response.token) {
+      throw new Error("Authentication response did not contain a token");
+    }
+
+    setToken(response.token);
+    return response;
+  };
 
   const logout = useCallback(() => {
-    setIsAuthenticated(false);
-  }, [setIsAuthenticated]);
+    setToken(null);
+  }, [setToken]);
 
-  return { isAuthenticated, login, logout };
+  return { isAuthenticated, register, login, logout };
 }

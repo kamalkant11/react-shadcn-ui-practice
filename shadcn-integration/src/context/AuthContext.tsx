@@ -10,8 +10,9 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 const AUTH_STORAGE_KEY = "taskflow-auth";
 
 interface AuthContextValue {
+  token: string | null;
+  setToken: Dispatch<SetStateAction<string | null>>;
   isAuthenticated: boolean;
-  setIsAuthenticated: Dispatch<SetStateAction<boolean>>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
@@ -21,14 +22,15 @@ interface AuthProviderProps {
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
-  // Only the boolean is persisted. Never store the password itself.
-  const [isAuthenticated, setIsAuthenticated] = useLocalStorage<boolean>(
+   const [token, setToken] = useLocalStorage<string | null>(
     AUTH_STORAGE_KEY,
-    false,
+    null,
   );
 
+   const isAuthenticated = Boolean(token);
+
   return (
-    <AuthContext.Provider value={{ isAuthenticated, setIsAuthenticated }}>
+    <AuthContext.Provider value={{ token, setToken, isAuthenticated}}>
       {children}
     </AuthContext.Provider>
   );

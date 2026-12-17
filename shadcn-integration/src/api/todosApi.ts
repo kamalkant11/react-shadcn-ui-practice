@@ -1,9 +1,9 @@
 import type { NewTodo, Todo } from "@/types/todo";
 
-const API_URL = "http://localhost:8080/todos";
+const BASE_URL = `${import.meta.env.VITE_API_URL}/todos`;
 
 export async function fetchTodosApi(): Promise<Todo[]> {
-  const response = await fetch(API_URL);
+  const response = await fetch(BASE_URL);
 
   if (!response.ok) {
     throw new Error("Failed to fetch todos");
@@ -15,7 +15,7 @@ export async function fetchTodosApi(): Promise<Todo[]> {
 }
 
 export async function fetchTodoApi(id: number): Promise<Todo | null> {
-  const response = await fetch(`${API_URL}/${id}`);
+  const response = await fetch(`${BASE_URL}/${id}`);
 
   // A missing task is a normal outcome on the detail route, not a failure.
   if (response.status === 404) {
@@ -30,7 +30,7 @@ export async function fetchTodoApi(id: number): Promise<Todo | null> {
 }
 
 export async function createTodoApi(newTodo: NewTodo): Promise<Todo> {
-  const response = await fetch(API_URL, {
+  const response = await fetch(BASE_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -47,7 +47,7 @@ export async function createTodoApi(newTodo: NewTodo): Promise<Todo> {
 }
 
 export async function deleteTodoApi(id: number): Promise<void> {
-  const response = await fetch(`${API_URL}/${id}`, {
+  const response = await fetch(`${BASE_URL}/${id}`, {
     method: "DELETE",
   });
 
@@ -66,7 +66,7 @@ export async function updateTodoApi(
   id: number,
   updates: Partial<Todo>,
 ): Promise<Todo> {
-  const response = await fetch(`${API_URL}/${id}`, {
+  const response = await fetch(`${BASE_URL}/${id}`, {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",

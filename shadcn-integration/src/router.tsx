@@ -3,7 +3,7 @@ import { createBrowserRouter, Navigate } from "react-router";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import AppLayout from "@/layouts/AppLayout";
 import AnalyticsPage from "@/pages/AnalyticsPage";
-import LoginPage from "@/pages/LoginPage";
+import AuthPage from "@/pages/AuthPage";
 import NewTaskPage from "@/pages/NewTaskPage";
 import RouteErrorPage from "@/pages/RouteErrorPage";
 import TaskDetailPage from "@/pages/TaskDetailPage";
@@ -15,7 +15,8 @@ export const router = createBrowserRouter([
     errorElement: <RouteErrorPage />,
     children: [
       // Public: the only route that does not require the password.
-      { path: "/login", element: <LoginPage /> },
+      { path: "/register", element: <AuthPage type="register" /> },
+      { path: "/login", element: <AuthPage type="login" /> },
 
       {
         path: "/",

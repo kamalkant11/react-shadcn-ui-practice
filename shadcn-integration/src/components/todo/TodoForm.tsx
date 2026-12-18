@@ -9,11 +9,13 @@ import {
   Type,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { useEffect } from "react";
 import {
   Controller,
   useForm,
   type FieldError as FormFieldError,
 } from "react-hook-form";
+import { useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -40,17 +42,20 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+
 import {
   parseTags,
   todoFormSchema,
   type Priority,
   type TodoFormValues,
 } from "@/schemas/todo";
-import type { NewTodo } from "@/types/todo";
-import { useNavigate } from "react-router";
+import type { NewTodo, Todo } from "@/types/todo";
 
 interface TodoFormProps {
-  addTodo: (todo: NewTodo, onSuccess?: () => void) => void;
+  addTodo?: (todo: NewTodo, onSuccess?: () => void) => void;
+  editTodo?: (todo: NewTodo, onSuccess?: () => void) => void;
+  todo?: Todo;
+  editing?: boolean;
 }
 
 interface FieldMessageProps {
@@ -64,21 +69,18 @@ const priorities: ReadonlyArray<{ label: string; value: Priority }> = [
   { value: "high", label: "High" },
 ];
 
-/**
- * Keeps a fixed-height row under every field.
- * Helper text and errors swap inside it, so the form never jumps.
- */
 const FieldMessage = ({ error, children }: FieldMessageProps) => (
   <div className="min-h-4 text-xs" aria-live="polite">
-    {error ? (
-      <FieldError errors={[error]} className="text-xs" />
-    ) : (
-      children
-    )}
+    {error ? <FieldError errors={[error]} className="text-xs" /> : children}
   </div>
 );
 
-const TodoForm = ({ addTodo }: TodoFormProps) => {
+const TodoForm = ({
+  addTodo,
+  editTodo,
+  todo,
+  editing = false,
+}: TodoFormProps) => {
   const navigate = useNavigate();
   const today = new Date().toISOString().slice(0, 10);
 
@@ -94,20 +96,37 @@ const TodoForm = ({ addTodo }: TodoFormProps) => {
     mode: "onTouched",
   });
 
+  useEffect(() => {
+    if (!todo) return;
+
+    form.reset({
+      title: todo.title,
+      description: todo.description ?? "",
+      dueDate: todo.dueDate ?? "",
+      priority: todo.priority,
+      tags: todo.tags.join(", "),
+    });
+  }, [todo, form]);
+
   const onSubmit = (values: TodoFormValues) => {
-    addTodo(
-      {
-        title: values.title,
-        description: values.description ?? "",
-        dueDate: values.dueDate ?? "",
-        priority: values.priority,
-        tags: parseTags(values.tags),
-      },
-      () => {
-        form.reset();
-        navigate("/tasks", { replace: true });
-      },
-    );
+    const updatedTodo: NewTodo = {
+      title: values.title,
+      description: values.description ?? "",
+      dueDate: values.dueDate ?? "",
+      priority: values.priority,
+      tags: parseTags(values.tags),
+    };
+
+    const onSuccess = () => {
+      form.reset();
+      navigate("/tasks", { replace: true });
+    };
+
+    if (todo && editTodo) {
+      editTodo(updatedTodo, onSuccess);
+    } else if (addTodo) {
+      addTodo(updatedTodo, onSuccess);
+    }
   };
 
   return (
@@ -117,10 +136,14 @@ const TodoForm = ({ addTodo }: TodoFormProps) => {
           <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/10">
             <ListPlus className="size-4" />
           </div>
+
           <div className="space-y-0.5">
-            <CardTitle>Add a task</CardTitle>
+            <CardTitle>{todo ? "Edit task" : "Add a task"}</CardTitle>
+
             <CardDescription className="text-xs">
-              Capture the task, then set the details.
+              {todo
+                ? "Update your task details."
+                : "Capture the task, then set the details."}
             </CardDescription>
           </div>
         </div>
@@ -143,6 +166,7 @@ const TodoForm = ({ addTodo }: TodoFormProps) => {
                     <Type className="size-3.5 text-muted-foreground" />
                     Title
                   </FieldLabel>
+
                   <Input
                     {...field}
                     id={field.name}
@@ -152,6 +176,7 @@ const TodoForm = ({ addTodo }: TodoFormProps) => {
                     autoComplete="off"
                     aria-invalid={fieldState.invalid}
                   />
+
                   <FieldMessage error={fieldState.error}>
                     <FieldDescription className="text-xs">
                       Keep it short and action-focused.
@@ -173,6 +198,7 @@ const TodoForm = ({ addTodo }: TodoFormProps) => {
                       Optional
                     </span>
                   </FieldLabel>
+
                   <Textarea
                     {...field}
                     value={field.value ?? ""}
@@ -183,6 +209,7 @@ const TodoForm = ({ addTodo }: TodoFormProps) => {
                     placeholder="Add notes, links, or extra context..."
                     aria-invalid={fieldState.invalid}
                   />
+
                   <FieldMessage error={fieldState.error}>
                     <FieldDescription className="text-xs">
                       Up to 500 characters.
@@ -205,6 +232,7 @@ const TodoForm = ({ addTodo }: TodoFormProps) => {
                         Optional
                       </span>
                     </FieldLabel>
+
                     <Input
                       {...field}
                       value={field.value ?? ""}
@@ -214,6 +242,7 @@ const TodoForm = ({ addTodo }: TodoFormProps) => {
                       min={today}
                       aria-invalid={fieldState.invalid}
                     />
+
                     <FieldMessage error={fieldState.error}>
                       <FieldDescription className="text-xs">
                         Leave empty if there&apos;s no deadline.
@@ -232,6 +261,7 @@ const TodoForm = ({ addTodo }: TodoFormProps) => {
                       <Flag className="size-3.5 text-muted-foreground" />
                       Priority
                     </FieldLabel>
+
                     <Select
                       name={field.name}
                       value={field.value}
@@ -245,6 +275,7 @@ const TodoForm = ({ addTodo }: TodoFormProps) => {
                       >
                         <SelectValue placeholder="Select priority" />
                       </SelectTrigger>
+
                       <SelectContent>
                         {priorities.map((priority) => (
                           <SelectItem
@@ -256,6 +287,7 @@ const TodoForm = ({ addTodo }: TodoFormProps) => {
                         ))}
                       </SelectContent>
                     </Select>
+
                     <FieldMessage error={fieldState.error}>
                       <FieldDescription className="text-xs">
                         How urgent is this task?
@@ -278,6 +310,7 @@ const TodoForm = ({ addTodo }: TodoFormProps) => {
                       Optional
                     </span>
                   </FieldLabel>
+
                   <Input
                     {...field}
                     id={field.name}
@@ -287,6 +320,7 @@ const TodoForm = ({ addTodo }: TodoFormProps) => {
                     autoComplete="off"
                     aria-invalid={fieldState.invalid}
                   />
+
                   <FieldMessage error={fieldState.error}>
                     <FieldDescription className="text-xs">
                       Comma-separated, up to 5 tags.
@@ -300,9 +334,22 @@ const TodoForm = ({ addTodo }: TodoFormProps) => {
       </CardContent>
 
       <CardFooter>
-        <Button type="submit" form="todo-form" className="h-9 w-full gap-2">
-          <Plus className="size-4" />
-          Add task
+        <Button
+          type="submit"
+          form="todo-form"
+          disabled={editing}
+          className="h-9 w-full gap-2"
+        >
+          {editing ? (
+            "Saving..."
+          ) : todo ? (
+            "Save changes"
+          ) : (
+            <>
+              <Plus className="size-4" />
+              Add task
+            </>
+          )}
         </Button>
       </CardFooter>
     </Card>

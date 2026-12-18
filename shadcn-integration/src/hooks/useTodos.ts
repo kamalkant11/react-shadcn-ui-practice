@@ -1,8 +1,4 @@
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   createTodoApi,
@@ -12,24 +8,22 @@ import {
   fetchTodosApi,
   updateManyTodosApi,
   updateTodoApi,
+  editTodoApi,
 } from "@/api/todosApi";
-import type { NewTodo, Todo } from "@/types/todo";
+import type { NewTodo } from "@/types/todo";
 
 export function useTodos() {
-  // Fetch todos and store them in React Query's cache.
   const todosQuery = useQuery({
     queryKey: ["todos"],
     queryFn: fetchTodosApi,
-    staleTime: 10000
+    staleTime: 10000,
   });
 
-  // All todos; the page decides which subset to display.
   const todos = todosQuery.data ?? [];
 
   const loading = todosQuery.isPending;
   const error = todosQuery.error?.message ?? null;
 
-  // Access the query cache to update it after mutations.
   const queryClient = useQueryClient();
 
   const invalidateTodos = () =>
@@ -46,8 +40,13 @@ export function useTodos() {
   });
 
   const updateTodoMutation = useMutation({
-    mutationFn: ({ id }: { id: number}) =>
-      updateTodoApi(id),
+    mutationFn: ({ id }: { id: number }) => updateTodoApi(id),
+    onSuccess: invalidateTodos,
+  });
+
+  const editTodoMutation = useMutation({
+    mutationFn: ({ id, updatedTodo }: { id: number; updatedTodo: NewTodo }) =>
+      editTodoApi(id, updatedTodo),
     onSuccess: invalidateTodos,
   });
 
@@ -56,11 +55,8 @@ export function useTodos() {
     onSettled: invalidateTodos,
   });
 
-  // One mutation for both "mark complete" and "mark active": only the
-  // `completed` value changes, so there is no need for two mutations.
   const bulkUpdateMutation = useMutation({
-    mutationFn: ({ ids }: { ids: number[]}) =>
-      updateManyTodosApi(ids),
+    mutationFn: ({ ids }: { ids: number[] }) => updateManyTodosApi(ids),
     onSettled: invalidateTodos,
   });
 
@@ -69,19 +65,14 @@ export function useTodos() {
     onSettled: invalidateTodos,
   });
 
-  // Add a todo. The optional callback runs after the server confirms,
-  // and after the list has been invalidated.
   const addTodo = (newTodo: NewTodo, onSuccess?: () => void) => {
     createTodoMutation.mutate(newTodo, { onSuccess });
   };
 
-  // Delete a todo.
   const deleteTodo = (id: number) => {
     deleteTodoMutation.mutate(id);
   };
 
-  // Toggle a todo's completed status. Always searches the full list,
-  // never a filtered subset.
   const toggleTodo = (id: number) => {
     const todo = todos.find((item) => item.id === id);
 
@@ -92,7 +83,14 @@ export function useTodos() {
     });
   };
 
-  // Clear all completed todos.
+  const editTodo = (
+    id: number,
+    updatedTodo: NewTodo,
+    onSuccess?: () => void,
+  ) => {
+    editTodoMutation.mutate({ id, updatedTodo }, { onSuccess });
+  };
+
   const clearCompleted = () => {
     const completedTodos = todos.filter((todo) => todo.completed);
 
@@ -101,26 +99,28 @@ export function useTodos() {
     clearCompletedMutation.mutate(completedTodos);
   };
 
-  // Bulk actions. The early return keeps an empty selection from firing
-  // a pointless network request. Each action clears the other mutation's
-  // error first, so the bar never shows a stale message from a previous
-  // operation.
   const bulkComplete = (ids: number[]) => {
-    if (ids.length === 0) return;
+    const idsToComplete = todos
+      .filter((todo) => ids.includes(todo.id) && !todo.completed)
+      .map((todo) => todo.id);
+
+    if (idsToComplete.length === 0) return;
 
     bulkDeleteMutation.reset();
-    bulkUpdateMutation.mutate({ ids});
+    bulkUpdateMutation.mutate({ ids: idsToComplete });
   };
 
   const bulkActivate = (ids: number[]) => {
-    if (ids.length === 0) return;
+    const idsToActivate = todos
+      .filter((todo) => ids.includes(todo.id) && todo.completed)
+      .map((todo) => todo.id);
+
+    if (idsToActivate.length === 0) return;
 
     bulkDeleteMutation.reset();
-    bulkUpdateMutation.mutate({ ids});
+    bulkUpdateMutation.mutate({ ids: idsToActivate });
   };
 
-  // The optional callback runs after the server confirms the delete, so
-  // the page can exit select mode only when the work actually succeeded.
   const bulkDelete = (ids: number[], onSuccess?: () => void) => {
     if (ids.length === 0) return;
 
@@ -128,7 +128,6 @@ export function useTodos() {
     bulkDeleteMutation.mutate(ids, { onSuccess });
   };
 
-  // Calculate counts from the full list.
   const totalCount = todos.length;
   const completedCount = todos.filter((todo) => todo.completed).length;
   const activeCount = totalCount - completedCount;
@@ -144,6 +143,8 @@ export function useTodos() {
     bulkComplete,
     bulkActivate,
     bulkDelete,
+    editTodo,
+    editing: editTodoMutation.isPending,
     bulkUpdating: bulkUpdateMutation.isPending,
     bulkDeleting: bulkDeleteMutation.isPending,
     bulkError:

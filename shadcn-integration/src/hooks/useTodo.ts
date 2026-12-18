@@ -1,15 +1,14 @@
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { deleteTodoApi, fetchTodoApi, updateTodoApi } from "@/api/todosApi";
-import type { Todo } from "@/types/todo";
+import {
+  deleteTodoApi,
+  editTodoApi,
+  fetchTodoApi,
+  updateTodoApi,
+} from "@/api/todosApi";
+import type { NewTodo, Todo } from "@/types/todo";
 
-/**
- * Loads one todo by id and exposes the actions that belong to it.
- *
- * The list query already holds every todo, so when the user clicks a task we
- * seed this query from that cache. The detail page paints immediately and the
- * server is only reached on a direct URL load (or a refresh).
- */
 export function useTodo(id: number) {
   const queryClient = useQueryClient();
 
@@ -18,11 +17,10 @@ export function useTodo(id: number) {
     ?.find((todo) => todo.id === id);
 
   const todoQuery = useQuery({
-    // Child of ["todos"], so invalidating the list also invalidates this.
     queryKey: ["todos", id],
     queryFn: () => fetchTodoApi(id),
     initialData: cachedTodo,
-    enabled: Boolean(id),
+    enabled: Number.isInteger(id) && id > 0,
   });
 
   const todo = todoQuery.data ?? null;
@@ -30,33 +28,58 @@ export function useTodo(id: number) {
   const updateTodoMutation = useMutation({
     mutationFn: () => updateTodoApi(id),
     onSuccess: (updatedTodo) => {
-      // Patch both caches so the detail page and the list agree right away.
       queryClient.setQueryData(["todos", id], updatedTodo);
+
       queryClient.setQueryData<Todo[]>(["todos"], (todos) =>
-        todos?.map((item) => (item.id === id ? updatedTodo : item)),
+        todos?.map((item) =>
+          item.id === id ? updatedTodo : item,
+        ),
       );
 
-      // Exact match: mark the list stale without touching this detail entry.
-      queryClient.invalidateQueries({ queryKey: ["todos"], exact: true });
+      queryClient.invalidateQueries({
+        queryKey: ["todos"],
+        exact: true,
+      });
+    },
+  });
+
+  const editTodoMutation = useMutation({
+    mutationFn: (updatedTodo: NewTodo) => editTodoApi(id, updatedTodo),
+
+    onSuccess: (updatedTodo) => {
+      queryClient.setQueryData(["todos", id], updatedTodo);
+
+      queryClient.setQueryData<Todo[]>(["todos"], (todos) =>
+        todos?.map((item) =>
+          item.id === id ? updatedTodo : item,
+        ),
+      );
+
+      queryClient.invalidateQueries({
+        queryKey: ["todos"],
+        exact: true,
+      });
     },
   });
 
   const deleteTodoMutation = useMutation({
     mutationFn: () => deleteTodoApi(id),
     onSuccess: () => {
-      // Data is gone on the server; keep this entry as a cached "not found"
-      // and drop it from the list without waiting for a refetch.
       queryClient.setQueryData<Todo | null>(["todos", id], null);
+
       queryClient.setQueryData<Todo[]>(["todos"], (todos) =>
         todos?.filter((item) => item.id !== id),
       );
-      queryClient.invalidateQueries({ queryKey: ["todos"], exact: true });
+
+      queryClient.invalidateQueries({
+        queryKey: ["todos"],
+        exact: true,
+      });
     },
   });
 
   const toggleTodo = () => {
     if (!todo) return;
-
     updateTodoMutation.mutate();
   };
 
@@ -65,8 +88,15 @@ export function useTodo(id: number) {
       await deleteTodoMutation.mutateAsync();
       onDeleted?.();
     } catch {
-      // The page stays mounted; actionError exposes the message.
+      // actionError exposes the mutation error.
     }
+  };
+
+  const editTodo = (
+    updatedTodo: NewTodo,
+    onSuccess?: () => void,
+  ) => {
+    editTodoMutation.mutate(updatedTodo, { onSuccess });
   };
 
   return {
@@ -74,12 +104,18 @@ export function useTodo(id: number) {
     loading: todoQuery.isPending,
     error: todoQuery.error?.message ?? null,
     refetch: todoQuery.refetch,
+
     toggleTodo,
     deleteTodo,
+    editTodo,
+
     updating: updateTodoMutation.isPending,
+    editing: editTodoMutation.isPending,
     deleting: deleteTodoMutation.isPending,
+
     actionError:
       updateTodoMutation.error?.message ??
+      editTodoMutation.error?.message ??
       deleteTodoMutation.error?.message ??
       null,
   };

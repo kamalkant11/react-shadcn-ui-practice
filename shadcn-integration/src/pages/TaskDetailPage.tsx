@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Circle,
   Loader2,
+  Pencil,
   SearchX,
   Trash2,
   TriangleAlert,
@@ -37,7 +38,7 @@ const TaskDetailPage = () => {
     updating,
     deleting,
     actionError,
-  } = useTodo(id);
+  } = useTodo(Number(id));
 
   const backButton = (
     <Button
@@ -227,20 +228,20 @@ const TaskDetailPage = () => {
             </div>
 
             <div className="rounded-lg border bg-muted/20 p-3">
-            <p className="mb-1.5 text-xs font-medium text-muted-foreground">
-              Tags
-            </p>
-            {tags.length > 0 ? (
-              <div className="flex flex-wrap gap-1.5">
-                {tags.map((tag) => (
-                  <Badge key={tag} variant="outline" className="font-normal">
-                    #{tag}
-                  </Badge>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground/80">No tags</p>
-            )}
+              <p className="mb-1.5 text-xs font-medium text-muted-foreground">
+                Tags
+              </p>
+              {tags.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {tags.map((tag) => (
+                    <Badge key={tag} variant="outline" className="font-normal">
+                      #{tag}
+                    </Badge>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground/80">No tags</p>
+              )}
             </div>
           </div>
 
@@ -272,6 +273,17 @@ const TaskDetailPage = () => {
               : todo.completed
                 ? "Mark as active"
                 : "Mark as complete"}
+          </Button>
+
+          <Button
+            nativeButton={false}
+            render={<Link to={`/task/${todo.id}/edit`} />}
+            variant="outline"
+            disabled={updating || deleting}
+            className="gap-2"
+          >
+            <Pencil className="size-4" />
+            Edit task
           </Button>
 
           <Button

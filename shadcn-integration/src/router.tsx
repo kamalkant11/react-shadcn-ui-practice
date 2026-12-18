@@ -8,6 +8,7 @@ import NewTaskPage from "@/pages/NewTaskPage";
 import RouteErrorPage from "@/pages/RouteErrorPage";
 import TaskDetailPage from "@/pages/TaskDetailPage";
 import TasksPage from "@/pages/TasksPage";
+import EditTaskPage from "./pages/EditTaskPage";
 
 export const router = createBrowserRouter([
   {
@@ -29,6 +30,7 @@ export const router = createBrowserRouter([
               { path: "tasks", element: <TasksPage /> },
               { path: "tasks/new", element: <NewTaskPage /> },
               { path: "task/:id", element: <TaskDetailPage /> },
+              { path: "task/:id/edit", element: <EditTaskPage /> },
               { path: "analytics", element: <AnalyticsPage /> },
             ],
           },

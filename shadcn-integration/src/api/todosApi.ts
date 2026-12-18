@@ -1,8 +1,6 @@
 import type { NewTodo, Todo } from "@/types/todo";
 import { apiFetch } from "@/api/api";
 
-const BASE_URL = `${import.meta.env.VITE_API_URL}/todos`;
-
 export async function fetchTodosApi(): Promise<Todo[]> {
   const response = await apiFetch("/todos");
 
@@ -46,6 +44,21 @@ export async function createTodoApi(newTodo: NewTodo): Promise<Todo> {
   return response.json();
 }
 
+export async function editTodoApi(
+  id: number,
+  updatedTodo: NewTodo,
+): Promise<Todo> {
+  const response = await apiFetch(`/todos/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(updatedTodo),
+  });
+
+  if (!response.ok) throw new Error("Failed to update todo");
+
+  return response.json();
+}
+
 export async function deleteTodoApi(id: number): Promise<void> {
   const response = await apiFetch(`/todos/${id}`, {
     method: "DELETE",
@@ -62,14 +75,9 @@ export async function deleteTodoApi(id: number): Promise<void> {
   }
 }
 
-export async function updateTodoApi(
-  id: number,
-): Promise<Todo> {
+export async function updateTodoApi(id: number): Promise<Todo> {
   const response = await apiFetch(`/todos/${id}`, {
     method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-    },
   });
 
   if (!response.ok) {
@@ -79,18 +87,14 @@ export async function updateTodoApi(
   return response.json();
 }
 
-export async function updateManyTodosApi(
-  ids: number[],
-): Promise<void> {
+export async function updateManyTodosApi(ids: number[]): Promise<void> {
   // json-server has no bulk endpoint, so this is one PATCH per task.
   //
   // IMPORTANT: the dev server must run WITHOUT `--watch`. With the
   // watcher enabled, every write reloads db.json and concurrent requests
   // are aborted or silently lost. `Promise.allSettled` starts every
   // request in parallel and waits for all of them, successful or not.
-  const results = await Promise.allSettled(
-    ids.map((id) => updateTodoApi(id)),
-  );
+  const results = await Promise.allSettled(ids.map((id) => updateTodoApi(id)));
 
   let failureCount = 0;
 

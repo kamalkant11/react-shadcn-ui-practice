@@ -1,9 +1,10 @@
 import type { NewTodo, Todo } from "@/types/todo";
+import { apiFetch } from "@/api/api";
 
 const BASE_URL = `${import.meta.env.VITE_API_URL}/todos`;
 
 export async function fetchTodosApi(): Promise<Todo[]> {
-  const response = await fetch(BASE_URL);
+  const response = await apiFetch("/todos");
 
   if (!response.ok) {
     throw new Error("Failed to fetch todos");
@@ -15,7 +16,7 @@ export async function fetchTodosApi(): Promise<Todo[]> {
 }
 
 export async function fetchTodoApi(id: number): Promise<Todo | null> {
-  const response = await fetch(`${BASE_URL}/${id}`);
+  const response = await apiFetch(`/todos/${id}`);
 
   // A missing task is a normal outcome on the detail route, not a failure.
   if (response.status === 404) {
@@ -30,13 +31,12 @@ export async function fetchTodoApi(id: number): Promise<Todo | null> {
 }
 
 export async function createTodoApi(newTodo: NewTodo): Promise<Todo> {
-  const response = await fetch(BASE_URL, {
+  const response = await apiFetch("/todos", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    // json-server does not add `completed`, so the API sets the default.
-    body: JSON.stringify({ ...newTodo, completed: false }),
+    body: JSON.stringify(newTodo),
   });
 
   if (!response.ok) {
@@ -47,7 +47,7 @@ export async function createTodoApi(newTodo: NewTodo): Promise<Todo> {
 }
 
 export async function deleteTodoApi(id: number): Promise<void> {
-  const response = await fetch(`${BASE_URL}/${id}`, {
+  const response = await apiFetch(`/todos/${id}`, {
     method: "DELETE",
   });
 
@@ -64,14 +64,12 @@ export async function deleteTodoApi(id: number): Promise<void> {
 
 export async function updateTodoApi(
   id: number,
-  updates: Partial<Todo>,
 ): Promise<Todo> {
-  const response = await fetch(`${BASE_URL}/${id}`, {
+  const response = await apiFetch(`/todos/${id}`, {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(updates),
   });
 
   if (!response.ok) {
@@ -83,7 +81,6 @@ export async function updateTodoApi(
 
 export async function updateManyTodosApi(
   ids: number[],
-  updates: Partial<Todo>,
 ): Promise<void> {
   // json-server has no bulk endpoint, so this is one PATCH per task.
   //
@@ -92,7 +89,7 @@ export async function updateManyTodosApi(
   // are aborted or silently lost. `Promise.allSettled` starts every
   // request in parallel and waits for all of them, successful or not.
   const results = await Promise.allSettled(
-    ids.map((id) => updateTodoApi(id, updates)),
+    ids.map((id) => updateTodoApi(id)),
   );
 
   let failureCount = 0;

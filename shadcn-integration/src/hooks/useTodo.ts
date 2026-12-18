@@ -28,7 +28,7 @@ export function useTodo(id: number) {
   const todo = todoQuery.data ?? null;
 
   const updateTodoMutation = useMutation({
-    mutationFn: (completed: boolean) => updateTodoApi(id, { completed }),
+    mutationFn: () => updateTodoApi(id),
     onSuccess: (updatedTodo) => {
       // Patch both caches so the detail page and the list agree right away.
       queryClient.setQueryData(["todos", id], updatedTodo);
@@ -57,7 +57,7 @@ export function useTodo(id: number) {
   const toggleTodo = () => {
     if (!todo) return;
 
-    updateTodoMutation.mutate(!todo.completed);
+    updateTodoMutation.mutate();
   };
 
   const deleteTodo = async (onDeleted?: () => void) => {

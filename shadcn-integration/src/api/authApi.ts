@@ -3,6 +3,7 @@ import type {
   LoginFormValues,
 } from "@/schemas/auth";
 
+
 const BASE_URL = `${import.meta.env.VITE_API_URL}/auth`;
 
 interface AuthResponse {

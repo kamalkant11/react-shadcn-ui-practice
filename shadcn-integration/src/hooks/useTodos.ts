@@ -46,8 +46,8 @@ export function useTodos() {
   });
 
   const updateTodoMutation = useMutation({
-    mutationFn: ({ id, completed }: { id: number; completed: boolean }) =>
-      updateTodoApi(id, { completed }),
+    mutationFn: ({ id }: { id: number}) =>
+      updateTodoApi(id),
     onSuccess: invalidateTodos,
   });
 
@@ -59,8 +59,8 @@ export function useTodos() {
   // One mutation for both "mark complete" and "mark active": only the
   // `completed` value changes, so there is no need for two mutations.
   const bulkUpdateMutation = useMutation({
-    mutationFn: ({ ids, completed }: { ids: number[]; completed: boolean }) =>
-      updateManyTodosApi(ids, { completed }),
+    mutationFn: ({ ids }: { ids: number[]}) =>
+      updateManyTodosApi(ids),
     onSettled: invalidateTodos,
   });
 
@@ -89,7 +89,6 @@ export function useTodos() {
 
     updateTodoMutation.mutate({
       id,
-      completed: !todo.completed,
     });
   };
 
@@ -110,14 +109,14 @@ export function useTodos() {
     if (ids.length === 0) return;
 
     bulkDeleteMutation.reset();
-    bulkUpdateMutation.mutate({ ids, completed: true });
+    bulkUpdateMutation.mutate({ ids});
   };
 
   const bulkActivate = (ids: number[]) => {
     if (ids.length === 0) return;
 
     bulkDeleteMutation.reset();
-    bulkUpdateMutation.mutate({ ids, completed: false });
+    bulkUpdateMutation.mutate({ ids});
   };
 
   // The optional callback runs after the server confirms the delete, so

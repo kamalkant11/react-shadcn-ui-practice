@@ -19,9 +19,9 @@ import type { Todo } from "@/types/todo";
 interface BulkActionBarProps {
   /** Only the tasks currently visible after filtering/sorting. */
   visibleTodos: Todo[];
-  onComplete: (ids: string[]) => void;
-  onActivate: (ids: string[]) => void;
-  onDelete: (ids: string[], onSuccess?: () => void) => void;
+  onComplete: (ids: number[]) => void;
+  onActivate: (ids: number[]) => void;
+  onDelete: (ids: number[], onSuccess?: () => void) => void;
   updating: boolean;
   deleting: boolean;
   error: string | null;

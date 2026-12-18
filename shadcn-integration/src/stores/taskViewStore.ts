@@ -13,7 +13,7 @@ interface TaskViewState {
   priority: PriorityFilter;
   sortBy: SortBy;
   isSelecting: boolean;
-  selectedIds: string[];
+  selectedIds: number[];
 
   setSearchQuery: (value: string) => void;
   setPriority: (priority: PriorityFilter) => void;
@@ -22,8 +22,8 @@ interface TaskViewState {
 
   startSelecting: () => void;
   stopSelecting: () => void;
-  toggleSelected: (id: string) => void;
-  setSelection: (ids: string[]) => void;
+  toggleSelected: (id: number) => void;
+  setSelection: (ids: number[]) => void;
   clearSelection: () => void;
 }
 

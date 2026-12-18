@@ -3,11 +3,11 @@ import type { Todo } from "@/types/todo";
 
 interface TodoListProps {
   todos: Todo[];
-  onDeleteTodo: (id: string) => void;
-  onToggleTodo: (id: string) => void;
+  onDeleteTodo: (id: number) => void;
+  onToggleTodo: (id: number) => void;
   selectable?: boolean;
-  selectedIds?: string[];
-  onSelectTodo?: (id: string) => void;
+  selectedIds?: number[];
+  onSelectTodo?: (id: number) => void;
 }
 
 const TodoList = ({
